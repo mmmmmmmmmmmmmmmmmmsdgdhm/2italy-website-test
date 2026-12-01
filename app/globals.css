@@ -4596,3 +4596,129 @@ button[type="submit"],
   .path-arrow svg { animation: none; }
   .path-card, .path-node { transition: none; }
 }
+
+/* ── Video embeds (app/components/VideoEmbed.js) ── */
+.video-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--forest);
+  box-shadow: 0 10px 30px rgba(13,58,54,0.18);
+}
+
+.video-embed iframe,
+.video-embed-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-embed-poster {
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: var(--forest);
+}
+
+.video-embed-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* hqdefault is 4:3 with black bars; crop to 16:9 */
+  display: block;
+}
+
+.video-embed-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+  box-sizing: border-box;
+  color: #fff;
+  background: var(--orange);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease;
+}
+
+.video-embed-poster:hover .video-embed-play,
+.video-embed-poster:focus-visible .video-embed-play {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Form page video: sits inside .app-form-wrap so it matches the form width */
+.form-video {
+  margin-bottom: 1.75rem;
+}
+
+.form-video-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+/* ── Hidden video pages (/watch/[slug]) ── */
+.watch-page {
+  min-height: 100vh;
+  padding: 1.5rem 16px 2.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.watch-inner {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.watch-logo {
+  width: 48px;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.watch-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--forest);
+}
+
+.watch-next {
+  margin: 1.5rem 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.watch-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(13,58,54,0.18);
+}
+
+.watch-wa:hover {
+  background: #1ebe5a;
+}

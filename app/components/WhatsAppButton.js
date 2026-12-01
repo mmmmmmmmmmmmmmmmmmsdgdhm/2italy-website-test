@@ -1,7 +1,14 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+
 const PHONE = '971581808979';
 const MESSAGE = 'مرحباً، أريد الاستفسار عن الدراسة في إيطاليا';
 
 export default function WhatsAppButton() {
+  // Hidden video pages have their own small WhatsApp button
+  if (usePathname()?.startsWith('/watch/')) return null;
+
   return (
     <a
       href={`https://wa.me/${PHONE}?text=${encodeURIComponent(MESSAGE)}`}

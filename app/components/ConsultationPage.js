@@ -6,6 +6,8 @@ import Navigation from './Navigation';
 import Footer from './Footer';
 import { dialCodes } from './countries';
 import CountrySelect from './CountrySelect';
+import VideoEmbed from './VideoEmbed';
+import { formVideo } from '../videos';
 
 // After deploying your Google Apps Script, paste the web app URL here
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyWAN2qlpU0CWHmLvPs3_YIjx6k0g-oFL66ijaDNKkp46aaSeNFE0z8v9hRNst-pdV8/exec';
@@ -364,6 +366,12 @@ export default function ConsultationPage({ lang = 'en' }) {
         </div>
       ) : (
         <div className="app-form-wrap">
+          {/* Intro video, same width as the form */}
+          <section className="form-video" aria-labelledby="form-video-title">
+            <h2 id="form-video-title" className="form-video-title">{formVideo.title[lang]}</h2>
+            <VideoEmbed youtubeId={formVideo.youtubeId} title={formVideo.title[lang]} playLabel={lang === 'ar' ? 'تشغيل الفيديو' : 'Play video'} />
+          </section>
+
           {/* Application form header */}
           <div className="app-form-header">
             <div className="app-form-header-left">
