@@ -11,7 +11,6 @@ const content = {
     sub: <>Three packages. One goal &mdash; getting you there.</>,
     popular: 'Most Popular',
     cta: 'Book a Free Call',
-    offerEnds: 'Limited-time discount — offer ends November 30',
     soldOut: 'Fully Booked',
     waitlist: 'Join the Waitlist',
     trust: ['1,000+ students placed', '84% visa approval', '63+ partner universities'],
@@ -26,7 +25,7 @@ const content = {
         ],
       },
       {
-        tier: 'Tier 2', name: 'Visa Ready', price: 'from €1,788', oldPrice: '€2,000', save: 'Save €212', popular: true,
+        tier: 'Tier 2', name: 'Visa Ready', price: 'from €2,000', popular: true,
         desc: 'Full admission support plus everything needed to land your visa.',
         features: [
           ['Admission support & document prep', true], ['Tutorial access', true], ['Visa booking & prep', true], ['Hotel & insurance setup', true],
@@ -50,7 +49,6 @@ const content = {
     sub: <>ثلاث باقات. هدف واحد &mdash; أن تصل إلى هناك.</>,
     popular: 'الأكثر طلباً',
     cta: 'احجز مكالمة مجانية',
-    offerEnds: 'خصم لفترة محدودة — ينتهي العرض في 30 نوفمبر',
     soldOut: 'محجوزة بالكامل',
     waitlist: 'انضم إلى قائمة الانتظار',
     trust: ['+1,000 طالب تم قبولهم', '84% نسبة قبول الفيزا', '+63 جامعة شريكة'],
@@ -65,7 +63,7 @@ const content = {
         ],
       },
       {
-        tier: 'الباقة 2', name: 'جاهز للفيزا', price: 'تبدأ من €1,788', oldPrice: '€2,000', save: 'وفّر €212', popular: true,
+        tier: 'الباقة 2', name: 'جاهز للفيزا', price: 'تبدأ من €2,000', popular: true,
         desc: 'دعم كامل للقبول، بالإضافة إلى كل ما تحتاجه للحصول على الفيزا.',
         features: [
           ['دعم القبول وتجهيز الأوراق', true], ['الوصول إلى الدورة التعليمية', true], ['حجز موعد الفيزا والتحضير لها', true], ['ترتيب الفندق والتأمين', true],
@@ -96,7 +94,6 @@ export default function OffersPage({ lang = 'en' }) {
         <span className="page-hero-eyebrow">{t.eyebrow}</span>
         <h1 className="hero-headline">{t.headline}</h1>
         <p className="hero-sub">{t.sub}</p>
-        <p className="offer-ends">{t.offerEnds}</p>
       </section>
 
       {/* PRICING GRID */}
