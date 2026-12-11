@@ -4711,3 +4711,14 @@ button[type="submit"],
 .watch-wa:hover {
   background: #1ebe5a;
 }
+
+/* Hint or error line under a single form field (e.g. WhatsApp) */
+.field-msg {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.form-group input[aria-invalid="true"] {
+  border-color: #a2352e;
+}

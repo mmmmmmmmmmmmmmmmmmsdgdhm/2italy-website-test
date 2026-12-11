@@ -19,10 +19,11 @@ function doPost(e) {
     var serial = nextSerial(sheet);
     // Serial goes in the last column (O) so existing columns don't move
     sheet.appendRow([
-      new Date(), data.name, data.email, data.country, data.city,
-      data.whatsapp, data.level, data.program, data.grade,
-      data.englishCertificate, data.funds, data.goals, 'NO', data.vipCode, serial
+      new Date(), asText(data.name), asText(data.email), asText(data.country), asText(data.city),
+      asText(data.whatsapp), asText(data.level), asText(data.program), asText(data.grade),
+      asText(data.englishCertificate), asText(data.funds), asText(data.goals), 'NO', asText(data.vipCode), serial
     ]);
+    notifyNewLead(data, serial);
     return ContentService.createTextOutput(JSON.stringify({status:'success', serial: serial}))
       .setMimeType(ContentService.MimeType.JSON);
   } catch(err) {
@@ -31,6 +32,13 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Sheets treats text starting with + = - @ as a formula: "+962 791…" became #ERROR!
+// A leading apostrophe stores it as plain text (the apostrophe itself is not shown).
+function asText(value) {
+  var v = value == null ? '' : String(value);
+  return /^[+=\-@]/.test(v) ? "'" + v : v;
 }
 
 // ── Serial numbers (2IT10-001, 2IT10-002, …) ──────────────────
@@ -68,6 +76,61 @@ function backfillSerials() {
   PropertiesService.getScriptProperties().setProperty('lastSerial', String(lastRow - 1));
 }
 
+// ── Instant lead alert on Telegram ────────────────────────────
+// The bot token and chat id live in Project Settings → Script properties
+// (TELEGRAM_TOKEN, TELEGRAM_CHAT_ID), never in this file.
+// A failed alert never blocks saving the lead.
+function notifyNewLead(data, serial) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var token = props.getProperty('TELEGRAM_TOKEN');
+    var chatId = props.getProperty('TELEGRAM_CHAT_ID');
+    if (!token || !chatId) return;
+
+    var phone = String(data.whatsapp || '').replace(/\D/g, '').replace(/^00/, '');
+    var lines = [
+      '🔔 NEW LEAD ' + serial,
+      '',
+      '👤 ' + (data.name || '-') + ' (' + (data.country || '-') + (data.city ? ', ' + data.city : '') + ')',
+      '🎓 ' + (data.level || '-') + ' · ' + (data.program || '-'),
+      '📊 Grade: ' + (data.grade || '-'),
+      '🇬🇧 English: ' + (data.englishCertificate || '-'),
+      '💶 Funds: ' + (data.funds || '-'),
+      '🗣 Form language: ' + (data.language === 'ar' ? 'Arabic' : 'English')
+    ];
+    if (data.vipCode) lines.push('⭐ VIP code: ' + data.vipCode);
+    lines.push('', '📱 ' + (data.whatsapp || '-'));
+    if (phone) lines.push('👉 Chat now: https://wa.me/' + phone);
+
+    sendTelegram(token, chatId, lines.join('\n'));
+  } catch (err) {
+    console.error('Lead alert failed: ' + err);
+  }
+}
+
+function sendTelegram(token, chatId, text) {
+  UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+    method: 'post',
+    payload: { chat_id: chatId, text: text, disable_web_page_preview: 'true' },
+    muteHttpExceptions: true
+  });
+}
+
+// Run ONCE by hand (Run ▶ setupTelegram) after sending your bot any message.
+// It finds your chat, saves it, and sends you a test alert.
+function setupTelegram() {
+  var props = PropertiesService.getScriptProperties();
+  var token = props.getProperty('TELEGRAM_TOKEN');
+  if (!token) throw new Error('Add TELEGRAM_TOKEN in Project Settings → Script properties first.');
+  var res = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates').getContentText());
+  var updates = (res.result || []).filter(function (u) { return u.message; });
+  if (!updates.length) throw new Error('No message found. Open your bot in Telegram, press Start, send "hi", then run this again.');
+  var chatId = String(updates[updates.length - 1].message.chat.id);
+  props.setProperty('TELEGRAM_CHAT_ID', chatId);
+  sendTelegram(token, chatId, '✅ 2italy lead alerts are connected. New leads will appear here instantly.');
+  console.log('Connected to chat ' + chatId);
+}
+
 // Scholarship waitlist → "Scholarship" tab (created automatically if missing)
 function isScholarship(e) {
   try {
@@ -85,7 +148,7 @@ function handleScholarship(e) {
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(['Timestamp', 'Name', 'Email']);
     }
-    sheet.appendRow([new Date(), data.name || '', data.email || '']);
+    sheet.appendRow([new Date(), asText(data.name), asText(data.email)]);
     return ContentService.createTextOutput(JSON.stringify({status:'success'}))
       .setMimeType(ContentService.MimeType.JSON);
   } catch(err) {

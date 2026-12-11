@@ -28,6 +28,31 @@ const initialForm = {
   vipCode: '',
 };
 
+// ── WhatsApp number helpers ──
+// Longest known dialling code the number starts with (so +963 wins over +96x lookalikes)
+const knownCodes = [...new Set(Object.values(dialCodes))].sort((a, b) => b.length - a.length);
+function findCode(value) {
+  return knownCodes.find((c) => value.startsWith(c)) || '';
+}
+
+// Tidies the number as the student types: "00962…" → "+962…", and drops a 0 typed
+// straight after the country code ("+962 0791…" → "+962 791…"). Italy keeps its 0
+// because Italian landlines dial it after +39.
+function cleanWhatsapp(value) {
+  let v = value.replace(/^\s*00/, '+');
+  const code = findCode(v);
+  if (code && code !== '+39') v = code + v.slice(code.length).replace(/^(\s*)0+/, '$1');
+  return v;
+}
+
+// A + code and 8–15 digits in total (the international maximum)
+function isValidWhatsapp(value) {
+  const v = value.trim();
+  const digits = v.replace(/\D/g, '');
+  return v.startsWith('+') && findCode(v) !== '' && digits.length >= 8 && digits.length <= 15
+    && digits.length > findCode(v).length + 4;
+}
+
 // Option values stay in English so the Google Sheet is consistent across languages
 const levelValues = ['Foundation Year', 'Bachelor', 'Master', 'PhD'];
 const gradeValues = ['Excellent (3.7+ / A)', 'Very Good (3.3–3.7 / B+)', 'Good (3.0–3.3 / B)', 'Average (2.5–3.0 / C+)', 'Below Average (<2.5)'];
@@ -91,6 +116,8 @@ const content = {
       vipCode: ['VIP code', 'e.g. VIP2026'],
     },
     countryNoMatch: 'No country found',
+    whatsappHint: (code) => <>With country code, without the first 0 — e.g. <span dir="ltr">{code || '+962'} 791 234 567</span></>,
+    whatsappError: (code) => <>Please write your full number with country code, e.g. <span dir="ltr">{code || '+962'} 791 234 567</span></>,
     fundsHint: '(the student visa requires a guaranteed amount — we will tell you the exact figure on the call)',    vipHint: '(optional — if you received one from us or an agent)',
     levelLabels: levelValues,
     gradeLabels: ['Excellent (3.7+ / A)', 'Very Good (3.3–3.7 / B+)', 'Good (3.0–3.3 / B)', 'Average (2.5–3.0 / C+)', 'Below Average (<2.5)'],
@@ -172,6 +199,8 @@ const content = {
       vipCode: ['رمز VIP', 'مثال: VIP2026'],
     },
     countryNoMatch: 'No country found',
+    whatsappHint: (code) => <>مع رمز الدولة وبدون الصفر الأول — مثال: <span dir="ltr">{code || '+962'} 791 234 567</span></>,
+    whatsappError: (code) => <>يرجى كتابة رقمك كاملاً مع رمز الدولة، مثال: <span dir="ltr">{code || '+962'} 791 234 567</span></>,
     fundsHint: '(تتطلب فيزا الدراسة مبلغاً مالياً مضموناً — سنخبرك بالمبلغ المطلوب بالضبط في المكالمة)',    vipHint: '(اختياري — إذا حصلت عليه منا أو من أحد الوكلاء)',
     levelLabels: ['سنة تحضيرية', 'بكالوريوس', 'ماجستير', 'دكتوراه'],
     gradeLabels: ['ممتاز (3.7+ / A)', 'جيد جداً (3.3–3.7 / B+)', 'جيد (3.0–3.3 / B)', 'متوسط (2.5–3.0 / C+)', 'أقل من المتوسط (<2.5)'],
@@ -261,6 +290,7 @@ export default function ConsultationPage({ lang = 'en' }) {
   const [serial, setSerial] = useState('');
   const [showGift, setShowGift] = useState(false);
   const [step, setStep] = useState(1);
+  const [whatsappError, setWhatsappError] = useState(false);
   const cardRef = useRef(null);
   const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.gift.waMsg(serial))}`;
 
@@ -272,6 +302,11 @@ export default function ConsultationPage({ lang = 'en' }) {
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  }
+
+  function handleWhatsappChange(e) {
+    setWhatsappError(false);
+    setForm((prev) => ({ ...prev, whatsapp: cleanWhatsapp(e.target.value) }));
   }
 
   // Picking a country puts its dialling code in the WhatsApp field, swapping out the
@@ -299,6 +334,7 @@ export default function ConsultationPage({ lang = 'en' }) {
     e.preventDefault();
     if (step < 3) return goToStep(step + 1);
     if (!dialCodes[form.country]) return;
+    if (!isValidWhatsapp(form.whatsapp)) return setWhatsappError(true);
     setStatus('submitting');
     try {
       const res = await fetch(APPS_SCRIPT_URL, {
@@ -423,7 +459,10 @@ export default function ConsultationPage({ lang = 'en' }) {
                 <div className="form-row">
                   <div className="form-group">
                     <label>{f.whatsapp[0]} {req}</label>
-                    <input name="whatsapp" type="tel" dir="ltr" placeholder={f.whatsapp[1]} value={form.whatsapp} onChange={handleChange} required />
+                    <input name="whatsapp" type="tel" inputMode="tel" dir="ltr" placeholder={f.whatsapp[1]} value={form.whatsapp} onChange={handleWhatsappChange} required aria-invalid={whatsappError} />
+                    {whatsappError
+                      ? <p className="form-error field-msg">{t.whatsappError(dialCodes[form.country])}</p>
+                      : <p className="form-label-hint field-msg">{t.whatsappHint(dialCodes[form.country])}</p>}
                   </div>
                 </div>
               </div>}
