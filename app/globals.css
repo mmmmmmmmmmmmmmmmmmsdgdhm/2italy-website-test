@@ -3313,6 +3313,7 @@ button[type="submit"],
 
 .soldout-badge {
   background: var(--forest);
+  letter-spacing: 0.08em;
 }
 
 .tier-desc {

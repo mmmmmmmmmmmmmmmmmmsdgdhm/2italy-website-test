@@ -11,7 +11,7 @@ const content = {
     sub: <>Three packages. One goal &mdash; getting you there.</>,
     popular: 'Most Popular',
     cta: 'Book a Free Call',
-    soldOut: 'Fully Booked',
+    soldOut: 'Fully Booked · Opens in January',
     waitlist: 'Join the Waitlist',
     trust: ['1,000+ students placed', '84% visa approval', '63+ partner universities'],
     tiers: [
@@ -49,7 +49,7 @@ const content = {
     sub: <>ثلاث باقات. هدف واحد &mdash; أن تصل إلى هناك.</>,
     popular: 'الأكثر طلباً',
     cta: 'احجز مكالمة مجانية',
-    soldOut: 'محجوزة بالكامل',
+    soldOut: 'محجوزة بالكامل · تفتح في يناير',
     waitlist: 'انضم إلى قائمة الانتظار',
     trust: ['+1,000 طالب تم قبولهم', '84% نسبة قبول الفيزا', '+63 جامعة شريكة'],
     tiers: [
