@@ -371,17 +371,6 @@ export default function ConsultationPage({ lang = 'en' }) {
         </div>
       </section>
 
-      {/* Mini testimonials */}
-      <div className="mini-testi-row">
-        {t.testimonials.map(([quote, name, role]) => (
-          <div key={name} className="mini-testi">
-            <div className="testi-stars">★★★★★</div>
-            <p>&ldquo;{quote}&rdquo;</p>
-            <span className="testi-author"><strong>{name}</strong> · {role}</span>
-          </div>
-        ))}
-      </div>
-
       {status === 'success' ? (
         <div className="app-form-wrap">
           <div className="app-form-card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
@@ -546,6 +535,17 @@ export default function ConsultationPage({ lang = 'en' }) {
           <p className="app-form-call-note">{t.callNote}</p>
         </div>
       )}
+
+      {/* Mini testimonials, under the form */}
+      <div className="mini-testi-row">
+        {t.testimonials.map(([quote, name, role]) => (
+          <div key={name} className="mini-testi">
+            <div className="testi-stars">★★★★★</div>
+            <p>&ldquo;{quote}&rdquo;</p>
+            <span className="testi-author"><strong>{name}</strong> · {role}</span>
+          </div>
+        ))}
+      </div>
 
       {/* Answers to the three most common objections: visa, English, money */}
       <section className="section-block objections-block">

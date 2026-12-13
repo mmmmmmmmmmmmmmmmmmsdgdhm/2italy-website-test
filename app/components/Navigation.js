@@ -70,6 +70,16 @@ export default function Navigation({ lang = 'en' }) {
   const [open, setOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const learnRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Once the page scrolls, the sticky bar gets its white background so the
+  // menu never sits on top of the page text
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const learnActive = t.learnItems.some((item) => isActive(pathname, item.href));
   const switchHref = otherLanguagePath(pathname, lang);
 
@@ -105,7 +115,7 @@ export default function Navigation({ lang = 'en' }) {
 
   return (
     <>
-      <nav className={`site-nav ${open ? 'menu-open' : ''}`}>
+      <nav className={`site-nav${open ? ' menu-open' : ''}${scrolled ? ' nav-scrolled' : ''}`}>
         <Link href={t.home} className="site-logo" aria-label={t.homeLabel} onClick={closeAll}>
           <img src="/brand-assets/Asset 165000px.png" alt="2italy" className="site-logo-img" />
         </Link>
