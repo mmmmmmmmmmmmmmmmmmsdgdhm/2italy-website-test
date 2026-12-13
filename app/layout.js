@@ -1,5 +1,6 @@
 import './globals.css';
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import WhatsAppButton from './components/WhatsAppButton';
 import LanguageSuggest from './components/LanguageSuggest';
 import { SITE_URL, SITE_NAME, ogImage } from './seo';
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
         {children}
         <WhatsAppButton />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
